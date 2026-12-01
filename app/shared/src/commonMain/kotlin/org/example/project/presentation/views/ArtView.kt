@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.project.models.ArtData
+import org.example.project.presentation.states.ArtState
 import org.example.project.presentation.viewModels.ArtVM
 
 @Composable
@@ -77,7 +78,7 @@ fun ArtView(viewModel: ArtVM = viewModel()) {
 }
 
 @Composable
-fun itemCard(item: ArtData, onClick: () -> Unit) {
+fun itemCard(item: ArtState, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .padding(5.dp)

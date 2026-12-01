@@ -1,14 +1,21 @@
 package org.example.project.presentation.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.example.project.domain.usecase.EstateItems
+import org.example.project.domain.usecase.MovieItems
 import org.example.project.models.MovieData
+import org.example.project.presentation.mapper.toState
 import org.example.project.presentation.states.MovieScreenState
 import kotlin.time.Duration.Companion.hours
 
-class MovieVM : ViewModel() {
+class MovieVM(
+    private val useCase: MovieItems
+) : ViewModel() {
     private val _uiState = MutableStateFlow(MovieScreenState())
     val uiState: StateFlow<MovieScreenState> = _uiState
 
@@ -17,14 +24,17 @@ class MovieVM : ViewModel() {
     }
 
     private fun loadInitialData() {
-        val items = listOf(
-            MovieData("Campanilla", "Fantasía", 1.3.hours),
-            MovieData("La Bella y la Bestia", "Animación", 1.25.hours),
-            MovieData("El Padrino", "Drama", 2.5.hours)
-        )
+        viewModelScope.launch {
+            try {
+                val domainItems = useCase()
+                val uiItems = domainItems.map { it.toState() }
 
-        _uiState.update { currentState ->
-            currentState.copy(items = items)
+                _uiState.update { currentState ->
+                    currentState.copy(items = uiItems)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 }

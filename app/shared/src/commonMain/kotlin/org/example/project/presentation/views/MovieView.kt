@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.example.project.models.MovieData
+import org.example.project.presentation.states.MovieState
 import org.example.project.presentation.viewModels.MovieVM
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,7 +106,7 @@ fun MovieView(viewModel: MovieVM) {
 }
 
 @Composable
-fun movieCard(item: MovieData) {
+fun movieCard(item: MovieState) {
     Card(
         modifier = Modifier
             .padding(8.dp)

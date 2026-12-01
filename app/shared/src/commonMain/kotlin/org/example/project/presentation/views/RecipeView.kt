@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.project.models.RecipeData
+import org.example.project.presentation.states.RecipeState
 import org.example.project.presentation.viewModels.RecipeVM
 
 @Composable
@@ -54,7 +55,7 @@ fun RecipeView(viewModel: RecipeVM) {
             Text("See my favorites")
         }
         LazyRow {
-            items(if (yes) items.filter { it.favorite } else items) { item ->
+            items(if (yes) items.filter { it.favorite == "⭐" } else items) { item ->
                 recipeCard(item) { viewModel.modifyFavorite(item.name) }
             }
         }
@@ -62,13 +63,13 @@ fun RecipeView(viewModel: RecipeVM) {
 }
 
 @Composable
-fun recipeCard(item: RecipeData, onClick: () -> Unit) {
+fun recipeCard(item: RecipeState, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .widthIn(150.dp)
             .padding(15.dp),
         colors = CardDefaults.cardColors(
-            if (item.favorite) Color.Yellow.copy(
+            if (item.favorite == "⭐") Color.Yellow.copy(
                 red = 1f,
                 green = 0.92f,
                 blue = 0.6f
@@ -85,8 +86,8 @@ fun recipeCard(item: RecipeData, onClick: () -> Unit) {
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.width(10.dp))
-                if (item.favorite) Text("⭐")
-                if (item.isFast()) Text(
+                if (item.favorite == "⭐") Text("⭐")
+                if (item.isFast == "FAST RECIPE") Text(
                     text = "FAST RECIPE",
                     fontSize = 12.sp,
                     fontStyle = FontStyle.Italic
@@ -103,9 +104,9 @@ fun recipeCard(item: RecipeData, onClick: () -> Unit) {
             Row {
                 Button(
                     onClick = onClick,
-                    colors = ButtonDefaults.buttonColors(if (item.favorite) Color(0xFFF2C233) else Color.Unspecified)
+                    colors = ButtonDefaults.buttonColors(if (item.favorite == "⭐") Color(0xFFF2C233) else Color.Unspecified)
                 ) {
-                    Text(if (item.favorite) "Mark as favorite" else "Unmark")
+                    Text(if (item.favorite == "⭐") "Mark as favorite" else "Unmark")
                 }
             }
         }

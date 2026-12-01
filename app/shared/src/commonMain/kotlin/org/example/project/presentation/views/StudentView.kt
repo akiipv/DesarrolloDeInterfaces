@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.example.project.models.StudentData
+import org.example.project.presentation.states.StudentState
 import org.example.project.presentation.viewModels.StudentVM
 
 @Composable
@@ -100,7 +101,7 @@ fun StudentView(viewModel: StudentVM) {
 }
 
 @Composable
-fun cardStudents(Student: StudentData) {
+fun cardStudents(Student: StudentState) {
     Card(
         modifier = Modifier
             .padding(10.dp)
@@ -123,13 +124,13 @@ fun cardStudents(Student: StudentData) {
             Spacer(modifier = Modifier.height(5.dp))
             Text(text = "Nota teórica: ${Student.theory}")
             Text(text = "Nota práctica: ${Student.practice}")
-            Text(text = "Media: ${Student.average()}")
+            Text(text = "Media: ${Student.average}")
             Spacer(modifier = Modifier.height(5.dp))
             Badge(
-                containerColor = if (Student.doTheyPass()) Color.Green else Color.Red,
+                containerColor = if (Student.pass) Color.Green else Color.Red,
                 modifier = Modifier.padding(8.dp)
             )
-            { Text(text = if (Student.doTheyPass()) "Ha superado la asignatura" else "No ha superado la asignatura") }
+            { Text(text = if (Student.pass) "Ha superado la asignatura" else "No ha superado la asignatura") }
         }
     }
 }

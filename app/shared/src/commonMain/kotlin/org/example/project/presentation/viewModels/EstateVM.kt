@@ -1,14 +1,21 @@
 package org.example.project.presentation.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.example.project.domain.usecase.EstateItems
 import org.example.project.models.EstateData
+import org.example.project.presentation.mapper.toState
 import org.example.project.presentation.states.EstateScreenState
+import kotlin.collections.copy
 
-class EstateVM : ViewModel() {
+class EstateVM(
+    private val useCase: EstateItems
+) : ViewModel() {
     private val _uiState = MutableStateFlow(EstateScreenState())
     val uiState: StateFlow<EstateScreenState> = _uiState.asStateFlow()
 
@@ -17,14 +24,17 @@ class EstateVM : ViewModel() {
     }
 
     private fun loadInitialData() {
-        val items = listOf(
-            EstateData(1, "Finca finquette", "Lechuga de agua", 44, true),
-            EstateData(2, "Lejana Pradera", "Mango menta", 37, false),
-            EstateData(3, "Las Pozas de Marea", "Remolacha corazón", 46, false)
-        )
+        viewModelScope.launch {
+            try {
+                val domainItems = useCase()
+                val uiItems = domainItems.map { it.toState() }
 
-        _uiState.update { currentState ->
-            currentState.copy(items = items)
+                _uiState.update { currentState ->
+                    currentState.copy(items = uiItems)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

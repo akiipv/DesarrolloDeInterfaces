@@ -1,5 +1,7 @@
 package org.example.project.domain.repository
 
-interface RecipeRep {
+import org.example.project.models.RecipeData
 
+interface RecipeRep {
+    fun getRecipeList() : List<RecipeData>
 }

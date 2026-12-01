@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.project.models.EstateData
+import org.example.project.presentation.states.EstateState
 
 @Composable
 fun EstateView(viewModel: EstateVM) {
@@ -64,7 +65,7 @@ fun EstateView(viewModel: EstateVM) {
 }
 
 @Composable
-fun EstateCard(item: EstateData, onclick: () -> Unit) {
+fun EstateCard(item: EstateState, onclick: () -> Unit) {
     Card(
         modifier = Modifier
             .padding(8.dp)

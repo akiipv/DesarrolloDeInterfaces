@@ -1,14 +1,21 @@
 package org.example.project.presentation.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.example.project.domain.usecase.EstateItems
+import org.example.project.domain.usecase.RecipeItems
 import org.example.project.models.RecipeData
+import org.example.project.presentation.mapper.toState
 import org.example.project.presentation.states.RecipeScreenState
 
-class RecipeVM : ViewModel() {
+class RecipeVM(
+    private val useCase: RecipeItems
+) : ViewModel() {
     private val _uiState = MutableStateFlow(RecipeScreenState())
     val uiState: StateFlow<RecipeScreenState> = _uiState.asStateFlow()
 
@@ -17,14 +24,17 @@ class RecipeVM : ViewModel() {
     }
 
     private fun loadInitialData() {
-        val items = listOf(
-            RecipeData("Tarta de queso", "Postre", 24, false),
-            RecipeData("Tortilla de patatas", "Plato principal", 35, true),
-            RecipeData("Ensalada César", "Entrante", 15, false)
-        )
+        viewModelScope.launch {
+            try {
+                val domainItems = useCase()
+                val uiItems = domainItems.map { it.toState() }
 
-        _uiState.update { currentState ->
-            currentState.copy(recipies = items)
+                _uiState.update { currentState ->
+                    currentState.copy(recipies = uiItems)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
@@ -32,7 +42,7 @@ class RecipeVM : ViewModel() {
         _uiState.update { currentState ->
             currentState.copy(
                 recipies = currentState.recipies.map { item ->
-                    if (item.name == name) item.copy(favorite = !item.favorite)
+                    if (item.name == name) item.copy(favorite = if (item.favorite == "⭐") "" else "⭐")
                     else item
                 }
             )
